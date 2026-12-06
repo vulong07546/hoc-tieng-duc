@@ -76,6 +76,7 @@
   const $ = (id) => document.getElementById(id);
   const screens = ["homeScreen", "levelScreen", "introScreen", "practiceScreen", "doneScreen"];
   function show(name) {
+    if (name !== "practiceScreen") stopTimers();
     screens.forEach((s) => $(s).classList.toggle("hidden", s !== name));
     window.scrollTo(0, 0);
   }
@@ -228,7 +229,66 @@
     next();
   }
 
+  // ---------- Hẹn giờ trắc nghiệm: tự sang câu & giới hạn thời gian mỗi câu ----------
+  const IS_MC = QZ.MC_MODES.some(([m]) => m === MODE);
+  const AUTO_KEY = "dw-mc-auto", LIMIT_KEY = "dw-mc-limit";
+  const autoSec = () => (IS_MC ? +(localStorage.getItem(AUTO_KEY) ?? 0) : 0);
+  const limitSec = () => (IS_MC ? +(localStorage.getItem(LIMIT_KEY) ?? 0) : 0);
+  const T = { limit: null, auto: null, start: null };
+  function stopTimers() {
+    clearInterval(T.limit); clearInterval(T.auto); clearTimeout(T.start);
+    T.limit = T.auto = T.start = null;
+    $("qTimer").classList.add("hidden");
+    $("holdBtn").classList.add("hidden");
+  }
+  // Đếm ngược thời gian trả lời; hết giờ → tính sai
+  function startLimit(it) {
+    const sec = limitSec();
+    if (!sec || it.kind !== "choice") return;
+    const end = Date.now() + sec * 1000;
+    $("qTimer").classList.remove("hidden", "low");
+    const tick = () => {
+      if (S.cur !== it || S.answered) return clearInterval(T.limit);
+      const left = Math.max(0, end - Date.now());
+      $("qTimerFill").style.width = (left / (sec * 1000)) * 100 + "%";
+      $("qTimerText").textContent = Math.ceil(left / 1000) + "s";
+      $("qTimer").classList.toggle("low", left <= Math.min(3000, sec * 400));
+      if (!left) { clearInterval(T.limit); timeUp(); }
+    };
+    tick();
+    T.limit = setInterval(tick, 100);
+  }
+  function timeUp() {
+    if (S.answered || !S.cur) return;
+    markChoices(-1);
+    $("card").classList.remove("shake"); void $("card").offsetWidth; $("card").classList.add("shake");
+    settle(false, `<span class="err">⏰ Hết giờ!</span> Đáp án:<div class="answer-line">${answerHtml(S.cur)}</div>` +
+      extraHtml(S.cur) + `<span class="note">Câu này sẽ xuất hiện lại để ôn.</span>`);
+  }
+  // Sau khi trả lời: đếm ngược rồi tự sang câu tiếp
+  function startAuto() {
+    const sec = autoSec();
+    if (!sec) return;
+    const it = S.cur, end = Date.now() + sec * 1000;
+    $("holdBtn").classList.remove("hidden");
+    const tick = () => {
+      if (S.cur !== it || !S.answered) return clearInterval(T.auto);
+      const left = Math.max(0, end - Date.now());
+      $("checkBtn").textContent = `Tiếp tục → (${Math.ceil(left / 1000)})`;
+      if (!left) { clearInterval(T.auto); next(); }
+    };
+    tick();
+    T.auto = setInterval(tick, 200);
+  }
+  function holdAuto() {
+    clearInterval(T.auto); T.auto = null;
+    $("holdBtn").classList.add("hidden");
+    $("checkBtn").textContent = "Tiếp tục →";
+    $("checkBtn").focus();
+  }
+
   function next() {
+    stopTimers();
     if (!S.queue.length) return finish();
     const it = (S.cur = S.queue.shift());
     S.answered = false;
@@ -250,7 +310,13 @@
     if (isChoice) {
       $("gapSentence").innerHTML = esc(it.q).replace("___", '<span class="gap">＿＿＿</span>');
       $("subline").textContent = (MODE === "exam" && it.cat ? it.cat + " · " : "") + (it.prompt || "Chọn đáp án đúng") + " (phím 1–4)";
-      if (it.audio) setTimeout(() => speak(it.full, 0.9), 250);
+      // Câu nghe: bắt đầu tính giờ khi đọc xong (tối đa chờ 8 giây)
+      if (it.audio) {
+        let started = false;
+        const go = () => { if (!started && S.cur === it) { started = true; startLimit(it); } };
+        setTimeout(() => speak(it.full, 0.9, go), 250);
+        T.start = setTimeout(go, 8000);
+      } else startLimit(it);
       if (it.e) { pic.textContent = it.e; pic.style.animation = "none"; void pic.offsetWidth; pic.style.animation = ""; }
       $("gapSentence").classList.toggle("word-q", !!it.big);
       $("gapSentence").classList.toggle("hidden", !it.q);
@@ -383,6 +449,8 @@
     updateBar();
     if (it.kind !== "listen") speak(it.full);
     $("checkBtn").focus();
+    clearInterval(T.limit); $("qTimer").classList.add("hidden");
+    if (it.kind === "choice") startAuto();
   }
 
   function check() {
@@ -535,13 +603,14 @@
     deVoice = v.find((x) => x.lang === "de-DE") || v.find((x) => x.lang.startsWith("de")) || null;
   }
   if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-  function speak(text, rate = 0.9) {
-    if (!("speechSynthesis" in window)) return;
+  function speak(text, rate = 0.9, onend) {
+    if (!("speechSynthesis" in window)) return onend && onend();
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "de-DE";
     if (deVoice) u.voice = deVoice;
     u.rate = rate;
+    if (onend) u.onend = u.onerror = onend;
     speechSynthesis.speak(u);
   }
 
@@ -551,6 +620,7 @@
   $("micBtn").onclick = startMic;
   $("modelBtn").onclick = () => { stopMic(); S.cur && speak(S.cur.full, 0.85); };
   $("skipBtn").onclick = skip;
+  $("holdBtn").onclick = holdAuto;
   $("speakBtn").onclick = () => S.cur && speak(S.cur.full);
   $("playBtn").onclick = () => { speak(S.cur.full, 0.9); $("answer").focus(); };
   $("slowBtn").onclick = () => { speak(S.cur.full, 0.55); $("answer").focus(); };
@@ -606,6 +676,13 @@
       <option value="heard">🎧 Nghe tiếng Đức → chọn đúng chữ tiếng Đức đã nghe</option>`;
     $("optDir").value = QZ.getLDir();
     $("optDir").onchange = (e) => localStorage.setItem(QZ.LDIR_KEY, e.target.value);
+  }
+  if (IS_MC || MODE === "tn") {
+    $("timeOpts").classList.remove("hidden");
+    $("optAuto").value = localStorage.getItem(AUTO_KEY) ?? "0";
+    $("optLimit").value = localStorage.getItem(LIMIT_KEY) ?? "0";
+    $("optAuto").onchange = (e) => localStorage.setItem(AUTO_KEY, e.target.value);
+    $("optLimit").onchange = (e) => localStorage.setItem(LIMIT_KEY, e.target.value);
   }
   renderTabs();
   renderHome();

@@ -575,3 +575,10 @@ a.hub-card h3 { font-size: 20px; }
 .sleep-vi { font-size: 16px; max-width: 760px; opacity: .45; margin-top: 10px; min-height: 1.4em; }
 .sleep-info { margin-top: 36px; font-size: 14px; opacity: .55; }
 .sleep-hint { position: absolute; bottom: 18px; font-size: 12px; opacity: .3; }
+
+/* Đồng hồ đếm ngược mỗi câu trắc nghiệm */
+.q-timer { position: relative; height: 22px; border-radius: 11px; background: #f3f0e8; overflow: hidden; margin: 0 0 12px; }
+.q-timer-fill { height: 100%; width: 100%; background: var(--lv, #4a7); transition: width .1s linear; }
+.q-timer.low .q-timer-fill { background: var(--err, #d33); }
+.q-timer span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #222; }
+#timeOpts { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
