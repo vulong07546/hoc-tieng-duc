@@ -582,3 +582,10 @@ a.hub-card h3 { font-size: 20px; }
 .q-timer.low .q-timer-fill { background: var(--err, #d33); }
 .q-timer span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #222; }
 #timeOpts { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+
+/* Trang bài hát */
+.song-h2 { margin: 36px 0 4px; font-size: 22px; }
+.verse-h { margin: 14px 0 2px 10px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.syl { border-radius: 4px; transition: background .12s, color .12s; }
+.syl.on { background: var(--lv, #d4a017); color: #fff; }
+a.btn { text-decoration: none; }

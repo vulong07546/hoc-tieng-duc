@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#1f2328" />
+  <link rel="icon" href="icon.svg" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài hát – Học tiếng Đức</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">🇩🇪 Deutsch Wortschatz</a>
+    <nav class="nav"></nav>
+  </header>
+
+  <main id="homeScreen" class="screen">
+    <h1>🎵 Bài hát tiếng Đức</h1>
+    <p class="sub">Các bài hát quen thuộc nhất của người Đức (A1–B1): nghe giai điệu, chữ sáng theo từng âm tiết để hát theo, có nghĩa tiếng Việt từng câu và chế độ ngủ.</p>
+    <div class="tabs" id="levelTabs"></div>
+    <div class="levels" id="songList"></div>
+    <h2 class="song-h2">🎧 Bài hát hiện đại nổi tiếng</h2>
+    <p class="sub">Các bài này còn bản quyền nên web không chép lời; bấm để nghe trên YouTube.</p>
+    <div class="levels" id="modernList"></div>
+  </main>
+
+  <main id="playerScreen" class="screen hidden">
+    <div class="practice-head">
+      <button class="link" id="backBtn">← Danh sách bài hát</button>
+      <span class="badge" id="songBadge">A1</span>
+      <div class="bar"><div class="bar-fill" id="songBar"></div></div>
+      <span class="count" id="songCount">0/0</span>
+    </div>
+
+    <div class="card story-card">
+      <h2 id="songTitle"></h2>
+      <p class="muted" id="songSummary"></p>
+
+      <div class="player-ctrl">
+        <button class="btn ghost" id="prevBtn" title="Câu trước">⏮</button>
+        <button class="btn primary big" id="playBtn">▶ Nghe</button>
+        <button class="btn ghost" id="nextBtn" title="Câu sau">⏭</button>
+        <button class="btn ghost" id="sleepBtn">🌙 Chế độ ngủ</button>
+        <a class="btn ghost" id="realLink" target="_blank" rel="noopener">🎤 Nghe ca sĩ hát</a>
+      </div>
+
+      <div class="story-opts">
+        <label>Cách nghe
+          <select id="mode">
+            <option value="both">Nhạc + giọng đọc lời</option>
+            <option value="music">Chỉ nhạc (để hát theo)</option>
+            <option value="voice">Chỉ đọc lời</option>
+          </select>
+        </label>
+        <label>Nhạc cụ
+          <select id="inst">
+            <option value="box">Hộp nhạc</option><option value="piano">Đàn piano</option><option value="flute">Sáo</option>
+          </select>
+        </label>
+        <label>Giọng đọc <select id="voiceSel"></select></label>
+        <label>Tốc độ <input type="range" id="tempo" min="0.6" max="1.4" step="0.05" /> <span id="tempoVal"></span></label>
+        <label>Âm lượng nhạc <input type="range" id="music" min="0.1" max="1" step="0.05" /></label>
+        <label><input type="checkbox" id="showVi" /> Hiện nghĩa tiếng Việt</label>
+        <label><input type="checkbox" id="loop" /> Lặp lại bài này</label>
+        <label><input type="checkbox" id="autoNext" /> Hết bài thì phát bài tiếp</label>
+        <label>Hẹn giờ tắt
+          <select id="sleepTimer">
+            <option value="0">Không</option><option value="10">10 phút</option><option value="20">20 phút</option>
+            <option value="30">30 phút</option><option value="45">45 phút</option><option value="60">60 phút</option>
+          </select> <span class="muted" id="timerLeft"></span>
+        </label>
+      </div>
+
+      <div class="story-text" id="songText"></div>
+
+      <details class="glossary-box">
+        <summary>📒 Từ khóa của bài hát</summary>
+        <div id="glossary"></div>
+      </details>
+    </div>
+  </main>
+
+  <div class="sleep-overlay hidden" id="sleepOverlay">
+    <div class="sleep-moon">🌙</div>
+    <div class="sleep-line" id="sleepLine"></div>
+    <div class="sleep-vi" id="sleepVi"></div>
+    <div class="sleep-info" id="sleepInfo"></div>
+    <div class="sleep-hint">Chạm để thoát · Space để tạm dừng</div>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="songs-data.js"></script>
+  <script src="songs.js"></script>
+</body>
+</html>

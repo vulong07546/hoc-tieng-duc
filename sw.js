@@ -1,10 +1,10 @@
 // Service worker: lưu toàn bộ web vào bộ nhớ đệm để học được khi không có mạng.
 // Chiến lược: trả bản đã lưu ngay, đồng thời tải bản mới ở nền (stale-while-revalidate).
-const CACHE = "dw-v14";
+const CACHE = "dw-v15";
 const FILES = [
-  "./", "index.html", "review.html", "forms.html", "quiz.html", "reading.html", "writing.html", "profile.html", "stories.html",
-  "style.css", "common.js", "app.js", "review.js", "forms.js", "quiz.js", "reading.js", "writing.js", "profile.js", "stories.js",
-  "data.js", "grammar-data.js", "phrases-data.js", "mc-data.js", "quiz-units.js", "verbs-data.js", "reading-data.js", "stories-data.js", "writing-data.js",
+  "./", "index.html", "review.html", "forms.html", "quiz.html", "reading.html", "writing.html", "profile.html", "stories.html", "songs.html",
+  "style.css", "common.js", "app.js", "review.js", "forms.js", "quiz.js", "reading.js", "writing.js", "profile.js", "stories.js", "songs.js",
+  "data.js", "grammar-data.js", "phrases-data.js", "mc-data.js", "quiz-units.js", "verbs-data.js", "reading-data.js", "stories-data.js", "songs-data.js", "writing-data.js",
   "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
 ];
 
