@@ -437,6 +437,23 @@ VIDEO = {"entchen": "VKH3TKLGw1s", "bruder-jakob": "Frb-w7qyb88", "haenschen-kle
  "schlaf-kindlein": "JFHDfaSben8", "tannenbaum": "kjqtzRh_YU0", "stille-nacht": "DKz1eOyIfz8", "nikolaus": "pBIMFZ-q7mg",
  "alle-jahre": "ZFOHDQJ7x6k", "mond": "Lg3Qsf8W0mU", "sternlein": "30Ylp3tsp1E", "wiegenlied": "PrwrXPEe9YA",
  "heidenroeslein": "LwdbowK6VXs", "gedanken": "Zb-ABkcpLR4", "freude": "udOvf8LqLYg"}
+# Video chính thức của bài hiện đại, cùng thứ tự với MODERN (chỉ nhúng, không tải về vì còn bản quyền)
+MODERN_VIDEO = ["Fpu5a0Bl8eY", "KQRaj1vcnrs", "Vgwkxa-uGcE", "j09hpp3AxIE", "k9EYjn5f_nE",
+ "LyYAQHDMqfA", "uC08L4xxjNM", "3ryohiCVq3M", "haECT-SerHk", "28MMYPoG8ag"]
+assert len(MODERN_VIDEO) == len(MODERN)
+# Tình ca nhẹ nhàng (còn bản quyền: chỉ nhúng video chính thức)
+LOVE = [
+ ("Ich lass für dich das Licht an", "Revolverheld", "A2", "💡", "Yêu là chịu làm những điều nho nhỏ vì người kia.", "Vf0MC3CFihY"),
+ ("Halt dich an mir fest", "Revolverheld & Marta Jandová", "A2", "🤝", "Song ca nam nữ: hãy bám lấy anh khi em chới với.", "wCcJuN47UcY"),
+ ("Du bist das Licht", "Gregor Meyle", "A2", "🕯️", "Em là ánh sáng của đời anh; mộc mạc, rất êm.", "VO9j9QXJx6E"),
+ ("Weil ich dich liebe", "Marius Müller-Westernhagen", "A2", "🎸", "Vì anh yêu em; bản mộc, không dùng nhạc cụ điện.", "k1dKwqFwE-4"),
+ ("Liebe ist", "Nena", "A2", "🌹", "Tình yêu là gì? Bản hát trực tiếp.", "BIJtWtjFdm8"),
+ ("Wenn Worte meine Sprache wären", "Tim Bendzko", "B1", "💌", "Muốn tỏ tình mà không biết nói sao; hay để học Konjunktiv II.", "RsZvjqG2lec"),
+ ("Und wenn ein Lied", "Söhne Mannheims", "B1", "🎶", "Một bài hát gửi đến người mình yêu.", "RtuW08ZIgvg"),
+ ("Symphonie", "Silbermond", "B1", "🎻", "Bản ballad buồn về một cuộc tình đã tàn.", "deDquONycuA"),
+ ("Bilder von dir", "Laith Al-Deen", "B1", "🖼️", "Những hình ảnh về em còn mãi trong anh.", "qyo_1QiYbJQ"),
+ ("Weinst du", "Echt", "A2", "💧", "Em đang khóc à? Câu ngắn, từ dễ.", "yNzyktrWSWM"),
+]
 KIDS = {"entchen", "bruder-jakob", "haenschen-klein", "summ", "kuckuck", "laterne", "fuchs", "alle-voegel", "schlaf-kindlein", "nikolaus"}
 for s in S:
     s["video"] = VIDEO[s["id"]]; s["kids"] = s["id"] in KIDS
@@ -449,5 +466,6 @@ for s in S:
           [round(sum(n[1] + n[2] for n in l["n"]), 2) for l in s["verses"][0]])
 with open(os.path.join(ROOT, "songs-data.js"), "w", encoding="utf-8", newline="\n") as f:
     f.write("// Tạo tự động bởi tools/build_songs.py – không sửa tay\nconst SONGS = " + json.dumps(S, ensure_ascii=False, separators=(",", ":")) + ";\n")
-    f.write("const SONGS_MODERN = " + json.dumps([dict(zip(("title", "artist", "level", "emoji", "vi"), m)) for m in MODERN], ensure_ascii=False) + ";\n")
+    f.write("const SONGS_MODERN = " + json.dumps([dict(zip(("title", "artist", "level", "emoji", "vi", "video"), (*m, v))) for m, v in zip(MODERN, MODERN_VIDEO)], ensure_ascii=False) + ";\n")
+    f.write("const SONGS_LOVE = " + json.dumps([dict(zip(("title", "artist", "level", "emoji", "vi", "video"), m)) for m in LOVE], ensure_ascii=False) + ";\n")
 print(len(S), "bài")

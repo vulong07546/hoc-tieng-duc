@@ -9,14 +9,13 @@
                               showVi: true, loop: false, autoNext: true, timer: 0, level: "all" }, load(OPT_KEY, {}));
   const saveOpt = () => localStorage.setItem(OPT_KEY, JSON.stringify(opt));
   const done = load(DONE_KEY, {});
-  const yt = (q) => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
   // Danh sách câu phẳng của từng bài: { de, vi, n, v }
   const LIST = SONGS.map((s) => ({ ...s, lines: s.verses.flatMap((v, k) => v.map((l) => ({ ...l, v: k }))) }));
   const beats = (l) => l.n.reduce((t, n) => t + n[1] + n[2], 0);
 
   // ---------- Danh sách ----------
   function renderList() {
-    $("levelTabs").innerHTML = [["all", "Tất cả"], ["kids", "🧒 Thiếu nhi"], ...LEVELS.map((l) => [l, l])].map(([v, t]) =>
+    $("levelTabs").innerHTML = [["all", "Tất cả"], ["kids", "🧒 Thiếu nhi"], ["love", "💕 Tình ca"], ...LEVELS.map((l) => [l, l])].map(([v, t]) =>
       `<button class="tab${opt.level === v ? " active" : ""}" data-v="${v}">${t}</button>`).join("");
     $("levelTabs").querySelectorAll(".tab").forEach((b) => (b.onclick = () => { opt.level = b.dataset.v; saveOpt(); renderList(); }));
     const ok = (s) => opt.level === "all" || (opt.level === "kids" ? s.kids : s.level === opt.level);
@@ -36,12 +35,36 @@
       practice.onclick = () => { openSong(i); play(); };
       box.appendChild(el);
     });
-    $("modernSec").classList.toggle("hidden", opt.level === "kids" || !SONGS_MODERN.some(ok));
-    $("modernList").innerHTML = SONGS_MODERN.filter(ok).map((m) => `<div class="level story-item" style="--lv:var(--${m.level})">
+    const okM = (love) => (m) => ["all", m.level].includes(opt.level) || (love && opt.level === "love");
+    const cards = (sec, list, data, f) => { $(sec).classList.toggle("hidden", !data.some(f)); $(list).innerHTML = data.filter(f).map(card).join(""); };
+    const card = (m) => `<div class="level story-item" style="--lv:var(--${m.level})">
         <h3>${m.emoji} ${esc(m.title)}</h3><div class="desc"><b>${esc(m.artist)}</b> · ${m.level}</div>
         <p class="muted small">${esc(m.vi)}</p>
-        <div class="row"><a class="btn ghost small" target="_blank" rel="noopener" href="${yt(m.artist + " " + m.title)}">▶ YouTube</a></div></div>`).join("");
+        <div class="song-video hidden"></div>
+        <div class="row"><button class="btn primary small" data-video="${m.video}" data-title="${esc(m.title)}">🎤 Nghe hát</button>
+          <a class="btn ghost small" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${m.video}">Mở trên YouTube</a></div></div>`;
+    cards("loveSec", "loveList", SONGS_LOVE, okM(true));
+    cards("modernSec", "modernList", SONGS_MODERN, okM(false));
+    $("homeScreen").querySelectorAll("[data-video]").forEach((b) => (b.onclick = () => {
+      const open = b.classList.contains("playing");
+      closeModern();
+      if (open) return;
+      const card = b.closest(".story-item"), v = card.querySelector(".song-video");
+      v.innerHTML = frame(b.dataset.video, b.dataset.title);
+      v.classList.remove("hidden"); card.classList.add("wide"); b.classList.add("playing"); b.textContent = "✖ Đóng video";
+      card.scrollIntoView({ block: "nearest" });
+    }));
     show("homeScreen");
+  }
+  const frame = (id, title) => `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&cc_lang_pref=de" title="${esc(title)}"
+        allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  // Mỗi lúc chỉ một video bài hiện đại được mở
+  function closeModern() {
+    $("homeScreen").querySelectorAll(".wide").forEach((c) => {
+      c.classList.remove("wide");
+      const v = c.querySelector(".song-video"); v.innerHTML = ""; v.classList.add("hidden");
+      const b = c.querySelector("[data-video]"); b.classList.remove("playing"); b.textContent = "🎤 Nghe hát";
+    });
   }
   function show(name) {
     ["homeScreen", "playerScreen"].forEach((s) => $(s).classList.toggle("hidden", s !== name));
@@ -181,8 +204,7 @@
     const box = $("videoBox");
     if (on) {
       stop();
-      box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${song().video}?autoplay=1&rel=0&cc_lang_pref=de" title="${esc(song().title)}"
-        allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      box.innerHTML = `${frame(song().video, song().title)}
         <p class="muted small">Lời và nghĩa ở bên dưới; video có thể hát thêm hoặc khác vài câu. Không xem được? <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${song().video}">Mở trên YouTube</a></p>`;
       done[song().id] = true; localStorage.setItem(DONE_KEY, JSON.stringify(done));
     } else box.innerHTML = "";
@@ -195,7 +217,7 @@
 
   function openSong(i, keep) {
     if (!keep) stop();
-    video(false);
+    video(false); closeModern();
     P.song = i; P.idx = 0;
     const s = song();
     document.documentElement.style.setProperty("--lv", `var(--${s.level})`);
