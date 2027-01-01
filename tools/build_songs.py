@@ -443,7 +443,7 @@ MODERN_VIDEO = ["Fpu5a0Bl8eY", "KQRaj1vcnrs", "Vgwkxa-uGcE", "j09hpp3AxIE", "k9E
 assert len(MODERN_VIDEO) == len(MODERN)
 # Tình ca nhẹ nhàng (còn bản quyền: chỉ nhúng video chính thức)
 LOVE = [
- ("Ich lass für dich das Licht an", "Revolverheld", "A2", "💡", "Yêu là chịu làm những điều nho nhỏ vì người kia.", "Vf0MC3CFihY"),
+ ("Ich lass für dich das Licht an", "Revolverheld", "A2", "💡", "Yêu là chịu làm những điều nho nhỏ vì người kia.", "9B9FhtsYQA8"),
  ("Halt dich an mir fest", "Revolverheld & Marta Jandová", "A2", "🤝", "Song ca nam nữ: hãy bám lấy anh khi em chới với.", "wCcJuN47UcY"),
  ("Du bist das Licht", "Gregor Meyle", "A2", "🕯️", "Em là ánh sáng của đời anh; mộc mạc, rất êm.", "VO9j9QXJx6E"),
  ("Weil ich dich liebe", "Marius Müller-Westernhagen", "A2", "🎸", "Vì anh yêu em; bản mộc, không dùng nhạc cụ điện.", "k1dKwqFwE-4"),
