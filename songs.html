@@ -17,12 +17,14 @@
 
   <main id="homeScreen" class="screen">
     <h1>🎵 Bài hát tiếng Đức</h1>
-    <p class="sub">Các bài hát quen thuộc nhất của người Đức (A1–B1): nghe giai điệu, chữ sáng theo từng âm tiết để hát theo, có nghĩa tiếng Việt từng câu và chế độ ngủ.</p>
+    <p class="sub">Các bài hát quen thuộc nhất của người Đức (A1–B1): nghe giai điệu, chữ sáng theo từng âm tiết để hát theo, video có người hát thật, có nghĩa tiếng Việt từng câu và chế độ ngủ.</p>
     <div class="tabs" id="levelTabs"></div>
     <div class="levels" id="songList"></div>
+    <section id="modernSec">
     <h2 class="song-h2">🎧 Bài hát hiện đại nổi tiếng</h2>
     <p class="sub">Các bài này còn bản quyền nên web không chép lời; bấm để nghe trên YouTube.</p>
     <div class="levels" id="modernList"></div>
+    </section>
   </main>
 
   <main id="playerScreen" class="screen hidden">
@@ -42,8 +44,10 @@
         <button class="btn primary big" id="playBtn">▶ Nghe</button>
         <button class="btn ghost" id="nextBtn" title="Câu sau">⏭</button>
         <button class="btn ghost" id="sleepBtn">🌙 Chế độ ngủ</button>
-        <a class="btn ghost" id="realLink" target="_blank" rel="noopener">🎤 Nghe ca sĩ hát</a>
+        <button class="btn ghost" id="videoBtn">🎤 Nghe hát thật</button>
       </div>
+
+      <div class="song-video hidden" id="videoBox"></div>
 
       <div class="story-opts">
         <label>Cách nghe

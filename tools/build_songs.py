@@ -431,6 +431,15 @@ MODERN = [
  ("Atemlos durch die Nacht", "Helene Fischer", "A2", "🌃", "Bài Schlager ai ở Đức cũng biết."),
  ("Über sieben Brücken musst du gehn", "Karat", "B1", "🌉", "Bài ballad kinh điển của Đông Đức."),
 ]
+# Video có người hát thật (nhúng từ YouTube, không tải về)
+VIDEO = {"entchen": "VKH3TKLGw1s", "bruder-jakob": "Frb-w7qyb88", "haenschen-klein": "FuBEvX5yWPA", "summ": "PPhdEULxWnk",
+ "kuckuck": "LhY8fkLGGIg", "laterne": "oixRjkUsV1g", "fuchs": "FbtqrXwjD3w", "alle-voegel": "tbQRhjVWsjU",
+ "schlaf-kindlein": "JFHDfaSben8", "tannenbaum": "kjqtzRh_YU0", "stille-nacht": "DKz1eOyIfz8", "nikolaus": "pBIMFZ-q7mg",
+ "alle-jahre": "ZFOHDQJ7x6k", "mond": "Lg3Qsf8W0mU", "sternlein": "30Ylp3tsp1E", "wiegenlied": "PrwrXPEe9YA",
+ "heidenroeslein": "LwdbowK6VXs", "gedanken": "Zb-ABkcpLR4", "freude": "udOvf8LqLYg"}
+KIDS = {"entchen", "bruder-jakob", "haenschen-klein", "summ", "kuckuck", "laterne", "fuchs", "alle-voegel", "schlaf-kindlein", "nikolaus"}
+for s in S:
+    s["video"] = VIDEO[s["id"]]; s["kids"] = s["id"] in KIDS
 order = {"A1": 0, "A2": 1, "B1": 2}
 S.sort(key=lambda s: order[s["level"]])
 assert len({s["id"] for s in S}) == len(S)

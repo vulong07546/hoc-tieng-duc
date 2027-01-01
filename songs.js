@@ -16,10 +16,10 @@
 
   // ---------- Danh sách ----------
   function renderList() {
-    $("levelTabs").innerHTML = [["all", "Tất cả"], ...LEVELS.map((l) => [l, l])].map(([v, t]) =>
+    $("levelTabs").innerHTML = [["all", "Tất cả"], ["kids", "🧒 Thiếu nhi"], ...LEVELS.map((l) => [l, l])].map(([v, t]) =>
       `<button class="tab${opt.level === v ? " active" : ""}" data-v="${v}">${t}</button>`).join("");
     $("levelTabs").querySelectorAll(".tab").forEach((b) => (b.onclick = () => { opt.level = b.dataset.v; saveOpt(); renderList(); }));
-    const ok = (s) => opt.level === "all" || s.level === opt.level;
+    const ok = (s) => opt.level === "all" || (opt.level === "kids" ? s.kids : s.level === opt.level);
     const box = $("songList"); box.innerHTML = "";
     LIST.forEach((s, i) => {
       if (!ok(s)) return;
@@ -30,10 +30,13 @@
       el.innerHTML = `<h3>${s.emoji} ${esc(s.title)}</h3>
         <div class="desc"><b>${esc(s.title_vi)}</b> · ${s.level} · ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}${done[s.id] ? " · ✅ đã nghe" : ""}</div>
         <p class="muted small">${esc(s.summary_vi)}<br>${esc(s.author)}</p>
-        <div class="row"><button class="btn primary small">▶ Nghe bài hát</button></div>`;
-      el.querySelector("button").onclick = () => { openSong(i); play(); };
+        <div class="row"><button class="btn primary small">🎤 Nghe hát</button> <button class="btn ghost small">🎵 Tập hát</button></div>`;
+      const [sing, practice] = el.querySelectorAll("button");
+      sing.onclick = () => { openSong(i); video(true); };
+      practice.onclick = () => { openSong(i); play(); };
       box.appendChild(el);
     });
+    $("modernSec").classList.toggle("hidden", opt.level === "kids" || !SONGS_MODERN.some(ok));
     $("modernList").innerHTML = SONGS_MODERN.filter(ok).map((m) => `<div class="level story-item" style="--lv:var(--${m.level})">
         <h3>${m.emoji} ${esc(m.title)}</h3><div class="desc"><b>${esc(m.artist)}</b> · ${m.level}</div>
         <p class="muted small">${esc(m.vi)}</p>
@@ -173,19 +176,32 @@
     if (opt.autoNext || P.sleep) { openSong((P.song + 1) % LIST.length, true); return start(); }
     P.idx = 0; stop();
   }
-  function play() { initAudio(); P.playing = true; if (!P.timerEnd) startTimer(); lockScreen(true); start(); mark(); }
+  // Video người hát thật (nhúng YouTube); mở video thì dừng nhạc của web và ngược lại
+  function video(on) {
+    const box = $("videoBox");
+    if (on) {
+      stop();
+      box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${song().video}?autoplay=1&rel=0&cc_lang_pref=de" title="${esc(song().title)}"
+        allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <p class="muted small">Lời và nghĩa ở bên dưới; video có thể hát thêm hoặc khác vài câu. Không xem được? <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${song().video}">Mở trên YouTube</a></p>`;
+      done[song().id] = true; localStorage.setItem(DONE_KEY, JSON.stringify(done));
+    } else box.innerHTML = "";
+    box.classList.toggle("hidden", !on);
+    $("videoBtn").textContent = on ? "✖ Đóng video" : "🎤 Nghe hát thật";
+  }
+  function play() { video(false); initAudio(); P.playing = true; if (!P.timerEnd) startTimer(); lockScreen(true); start(); mark(); }
   function stop() { P.playing = false; cut(); P.timerEnd = 0; lockScreen(false); mark(); showTimer(); }
   const toggle = () => (P.playing ? stop() : play());
 
   function openSong(i, keep) {
     if (!keep) stop();
+    video(false);
     P.song = i; P.idx = 0;
     const s = song();
     document.documentElement.style.setProperty("--lv", `var(--${s.level})`);
     $("songBadge").textContent = `${s.level} · ${s.emoji}`;
     $("songTitle").textContent = `${s.title} – ${s.title_vi}`;
     $("songSummary").textContent = `${s.summary_vi} (${s.author})`;
-    $("realLink").href = yt(s.title + " Lied mit Text");
     let v = -1;
     $("songText").innerHTML = s.lines.map((l, k) => {
       const head = l.v !== v && s.verses.length > 1 ? `<div class="verse-h">Lời ${l.v + 1}</div>` : ""; v = l.v;
@@ -275,8 +291,8 @@
   $("nextBtn").onclick = () => jump(1);
   $("sleepBtn").onclick = () => sleepMode(true);
   $("sleepOverlay").onclick = () => sleepMode(false);
-  $("realLink").addEventListener("click", stop);
-  $("backBtn").onclick = () => { stop(); renderList(); };
+  $("videoBtn").onclick = () => video($("videoBox").classList.contains("hidden"));
+  $("backBtn").onclick = () => { stop(); video(false); renderList(); };
   document.addEventListener("keydown", (e) => {
     if ($("playerScreen").classList.contains("hidden") || /INPUT|SELECT/.test(document.activeElement.tagName)) return;
     if (e.key === " ") { e.preventDefault(); toggle(); }

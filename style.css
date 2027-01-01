@@ -589,3 +589,5 @@ a.hub-card h3 { font-size: 20px; }
 .syl { border-radius: 4px; transition: background .12s, color .12s; }
 .syl.on { background: var(--lv, #d4a017); color: #fff; }
 a.btn { text-decoration: none; }
+.song-video { margin: 14px 0; }
+.song-video iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; display: block; }
